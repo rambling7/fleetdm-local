@@ -1,0 +1,16 @@
+apiVersion: v2
+name: fleetdm-local
+description: A Helm Fleetdm local chart for Kubernetes
+type: application
+version: 0.1.0
+appVersion: "4.80.1"
+dependencies:
+  - name: mysql
+    version: "14.0.3"
+    repository: "https://charts.bitnami.com/bitnami"
+  - name: redis
+    version: "25.3.0"
+    repository: "https://charts.bitnami.com/bitnami"
+  - name: fleet
+    version: "6.8.0"
+    repository: "https://fleetdm.github.io/fleet/charts"

@@ -1,0 +1,12 @@
+dependencies:
+- name: mysql
+  repository: https://charts.bitnami.com/bitnami
+  version: 14.0.3
+- name: redis
+  repository: https://charts.bitnami.com/bitnami
+  version: 25.3.0
+- name: fleet
+  repository: https://fleetdm.github.io/fleet/charts
+  version: v6.8.0
+digest: sha256:68ea57e7ff07615801d0dda25b92c6acaef04d5095a38bde581045e37307dc46
+generated: "2026-02-23T17:59:26.449954375+02:00"

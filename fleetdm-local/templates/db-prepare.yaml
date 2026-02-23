@@ -1,0 +1,47 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-db-prepare
+  labels:
+    app: fleet
+    chart: fleet
+    heritage: {{ .Release.Service }}
+    release: {{ .Release.Name }}
+  annotations:
+    "helm.sh/hook": post-install
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  template:
+    spec:
+      restartPolicy: OnFailure
+      initContainers:
+        - name: wait-for-mysql
+          image: busybox:1.28
+          command:
+            - 'sh'
+            - '-c'
+            - >
+              until nc -zv {{ .Release.Name }}-mysql 3306; do
+                sleep 5;
+              done;
+      containers:
+        - name: prepare-db
+          image: {{ .Values.fleet.imageRepository }}:{{ .Values.fleet.imageTag }}
+          command: ["/bin/sh", "-c"]
+          env:
+          - name: FLEET_SERVER_TLS
+            value: "false"
+          - name: FLEET_MYSQL_ADDRESS
+            value: "{{ .Release.Name }}-mysql"
+          - name: FLEET_MYSQL_DATABASE
+            value: "{{ .Values.mysql.auth.database }}"
+          - name: FLEET_MYSQL_USERNAME
+            value: "{{ .Values.mysql.auth.username }}"
+          - name: FLEET_MYSQL_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: {{ .Values.fleet.database.secretName }}
+                key: mysql-password
+          args:
+            - |
+              /usr/bin/fleet prepare db --no-prompt;

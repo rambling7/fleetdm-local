@@ -1,0 +1,91 @@
+mysql:
+  image:
+      repository: bitnamilegacy/mysql
+      tag: "8.0.34-debian-11-r75"
+      pullPolicy: IfNotPresent
+  enabled: true
+  auth:
+    database: fleet
+    username: fleet_user
+    password: "fleet-password"
+
+redis:
+  image:
+      repository: bitnamilegacy/redis
+      tag: "8.2.1-debian-12-r0"
+      pullPolicy: IfNotPresent
+  enabled: true
+  persistence:
+    enabled: false
+  auth:
+    enabled: false
+
+fleet:
+  ## Section: Kubernetes
+  # All settings related to how Fleet is deployed in Kubernetes
+  hostName: fleet.localhost
+  replicas: 3 # The number of Fleet instances to deploy
+  revisionHistoryLimit: 3 # Number of old ReplicaSets for Fleet deployment to retain for rollback (set to 0 for unlimited)
+  imageRepository: fleetdm/fleet
+  imageTag: v4.80.1 # Version of Fleet to deploy
+  resources:
+    limits:
+      cpu: 1 # 1 CPU Core
+      memory: 4Gi
+    requests:
+      cpu: 0.1 # 0.1 CPU Core
+      memory: 50Mi
+
+  # Fleet server configs
+  fleet:
+    # Will also be the targetPort for the service
+    listenPort: 8080
+    # servicePort is optional.  Use if the service port needs to differ from the listenPort above.
+    # servicePort: 9080
+    # Name of the Secret resource storing S3 bucket and optionally TLS secrets
+    autoApplySQLMigrations: false
+    secretName: fleet
+    tls:
+      enabled: false
+    logging:
+      debug: false
+      json: false
+      disableBanner: false
+    license:
+      secretName: ""
+      licenseKey: license-key
+    # Currently only passes runAsNonRoot, runAsUser, runAsGroup
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 3333
+      runAsGroup: 3333
+
+  ## Section: database
+  # All of the connection settings for MySQL
+  database:
+    # Name of the Secret resource containing MySQL password and TLS secrets
+    secretName: mysql
+    address: fleetdm-local-mysql:3306
+    database: fleet
+    username: fleet_user
+    passwordKey: mysql-password
+    maxOpenConns: 50
+    maxIdleConns: 50
+    connMaxLifetime: 0
+    tls:
+      enabled: false
+
+  ## Section: cache
+  # All of the connection settings for Redis
+  cache:
+    address: fleetdm-local-redis-master:6379
+    database: "0"
+    usePassword: false
+    secretName: redis
+    passwordKey: redis-password
+
+  mysql:
+    enabled: false
+
+  redis:
+    enabled: false
