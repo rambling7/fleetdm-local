@@ -5,7 +5,7 @@
 make cluster
 ```
 
-2. Install Helm dependency and Umbrella chart into Kind cluster. It may take some time due to MySQL preparation. You should use install **only once** on fresh cluster environment:
+2. Install Helm dependency and Umbrella chart into Kind cluster. It may take some time due to MySQL preparation on fresh install. You can also update values and get fresh chart dependencies by this command:
 ```
 make install
 ```
